@@ -13,7 +13,7 @@
 | SES-GNN, BCE | `logs/main_bce` | `scripts/run_main_bce.sh` | 0.8418 / 0.4768 / 0.4815 / 0.4160 |
 | SES-GNN, hard h=2 | `logs/main_v2` | `python train_ses_gnn.py --loss hard --hard_ratio 2.0 ...` | 0.8441 / 0.4813 / 0.4702 / 0.4144 |
 | SES-GNN, BCE, L=12 | `logs/main_bce_L12`, эпоха 43 | `LAYERS=12 bash scripts/run_main_bce.sh` (продолжение — `run_main_bce_resume.sh`) | 0.8474 / 0.4804 / 0.4855 / 0.4175 |
-| SES-GNN, BCE, L=12, признаки остатка | `logs/main_bce_L12_newchem`, эпоха 35 | то же + `--chem_dir processed/newchem --drop_h_cols` | **0.8571 / 0.4979 / 0.5024 / 0.4374** |
+| SES-GNN, BCE, L=12 (итоговая) | `logs/main_bce_L12_newchem`, эпоха 35 | то же + `--chem_dir processed/newchem --drop_h_cols` | **0.8571 / 0.4979 / 0.5024 / 0.4374** |
 
 Прогон `L=12` завершён: ранняя остановка на 58-й эпохе, лучшая — 43-я.
 Порог 0.305, выбран по MCC на валидации.
