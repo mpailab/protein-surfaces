@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# данные и результаты — не в репозиторий
+work/
+logs/
+processed/
+*.pt
+*.ply
+*.pkl
+
+# локальные артефакты
+*.log
+.DS_Store

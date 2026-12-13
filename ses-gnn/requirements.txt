@@ -1,11 +1,19 @@
-torch>=2.0.0
-torch-geometric>=2.5.0
-torch-scatter>=2.1.0
-torch-sparse>=0.6.18
-torch-cluster>=1.6.3
-numpy>=1.24.0
-scipy>=1.10.0
-scikit-learn>=1.2.0
-biopython>=1.81
-plotly>=5.14.0
-tqdm>=4.65.0
+# Ядро обучения и оценки
+torch>=2.0
+torch-geometric>=2.3
+
+# Геометрия и метрики
+numpy>=1.23
+scipy>=1.9
+scikit-learn>=1.2
+
+# Работа со структурами и .ply
+biopython>=1.80
+plyfile>=0.7
+
+# Прогресс в логах
+tqdm>=4.64
+
+# Необязательно: torch_cluster / pyg-lib / torch_scatter.
+# Код работает без них; на Windows они часто собраны под другую CUDA
+# и падают с access violation при импорте.

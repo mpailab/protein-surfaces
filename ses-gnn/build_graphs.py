@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 build_graphs.py
 
@@ -180,6 +180,9 @@ def main():
     ap.add_argument('--batch_size', type=int, default=256)
     ap.add_argument('--n_files', type=int, default=None)
     ap.add_argument('--skip', type=int, default=0)
+    ap.add_argument('--overwrite', action='store_true',
+                    help='Перестраивать существующие файлы (иначе '
+                         'молча пропускаются)')
 
     args = ap.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
@@ -202,7 +205,7 @@ def main():
     for idx, f in enumerate(tqdm(files, desc='Building')):
         base = os.path.basename(f)
         out_path = os.path.join(args.out_dir, base)
-        if os.path.exists(out_path):
+        if os.path.exists(out_path) and not args.overwrite:
             saved += 1
             continue
         try:
@@ -229,6 +232,18 @@ def main():
 
             d['edge_index'] = ei.cpu()
             d['edge_attr'] = ea.cpu()
+            d['graph_version'] = ('v2_multiscale' if args.multiscale
+                                  else f'uniform_r{args.r_cutoff}')
+            d['graph_params'] = {
+                'multiscale': bool(args.multiscale),
+                'r_local': args.r_local,
+                'r_mid': args.r_mid,
+                'r_global': args.r_global,
+                'k_mid': args.k_mid,
+                'k_global': args.k_global,
+                'sigma': args.sigma,
+                'max_neighbors': args.max_neighbors,
+            }
             torch.save(d, out_path)
             saved += 1
 
