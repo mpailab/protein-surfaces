@@ -13,6 +13,7 @@
 | SES-GNN, BCE | `logs/main_bce` | `scripts/run_main_bce.sh` | 0.8418 / 0.4768 / 0.4815 / 0.4160 |
 | SES-GNN, hard h=2 | `logs/main_v2` | `python train_ses_gnn.py --loss hard --hard_ratio 2.0 ...` | 0.8441 / 0.4813 / 0.4702 / 0.4144 |
 | SES-GNN, BCE, L=12 | `logs/main_bce_L12`, эпоха 43 | `LAYERS=12 bash scripts/run_main_bce.sh` (продолжение — `run_main_bce_resume.sh`) | 0.8474 / 0.4804 / 0.4855 / 0.4175 |
+| SES-GNN, BCE, L=12, признаки остатка | `logs/main_bce_L12_newchem`, эпоха 35 | то же + `--chem_dir processed/newchem --drop_h_cols` | **0.8571 / 0.4979 / 0.5024 / 0.4374** |
 
 Прогон `L=12` завершён: ранняя остановка на 58-й эпохе, лучшая — 43-я.
 Порог 0.305, выбран по MCC на валидации.
@@ -72,18 +73,41 @@ KD/4.5 и заряд остатка; на сервере — `/home/polovnikov/s
 конфиг `ablate=none` + `chem_dir`, BCE. Результат: val 0.8603 / 0.5833,
 тест 0.8458 / 0.4730, остатки 0.7561 / 0.6724.
 
-`tab:graph` — не запускалась, все значения `\tbd`.
+`tab:graph` — серия на однородном графе 3 Å (`logs/uniform3_L6..L12`),
+построена из тех же точек `work/labeled_dmasif_*` через
+`build_uniform3.sh` (`--no_multiscale --r_cutoff 3.0`). Рёбер на вершину
+49.46 против 39.9, то есть +24 %; эпоха ~7 мин против ~5.5. PR-AUC на
+валидации L=6/8/10/12: 0.4892 / 0.5054 / 0.5063 / 0.5152 против
+0.5552 / 0.5705 / 0.5709 / 0.5752 у мультимасштабного. Стоимость:
+средняя цепь 12.7 тыс. точек и 507 тыс. рёбер, 1673 цепи ≈ 0.85 млрд
+рёбер за эпоху против ≈ 1.05 млрд у однородного.
 
 ## Глубина на полной базе и аугментация (`tab:aug` + текст)
 
 | прогон | команда | val ROC / PR |
 |---|---|---|
 | `logs/main_bce_L12` (без аугментации) | `LAYERS=12 bash scripts/run_main_bce.sh` | 0.8573 / 0.5738 (ep43) |
-| `logs/main_bce_L12_aug` (поворот) | `LAYERS=12 ROTATE=1 bash scripts/run_main_bce.sh` | 0.8552 / 0.5726 (ep37) |
+| `logs/main_bce_L12_aug` (поворот) | `LAYERS=12 ROTATE=1 bash scripts/run_main_bce.sh` | 0.8562 / 0.5741 (ep46) |
+| `logs/main_bce_L12_newchem` (новая химия) | + `--chem_dir … --drop_h_cols` | 0.8671 / 0.5912 (ep35) |
+| `logs/main_bce_L12_newchem_aug` (новая химия + поворот) | то же + `ROTATE=1` | 0.8692 / 0.5896 (ep37) |
 
-`main_bce_L12_aug` прерван на 42-й эпохе: `results.json` нет, тест не
-оценён. Оценка чекпоинта:
-`RUN=logs/main_bce_L12_aug LAYERS=12 bash scripts/run_eval_ckpt.sh`.
+Тест (все точки, `test_point`): `main_bce_L12_newchem` — ROC 0.8571 /
+PR 0.4979 / F1 0.5024 / MCC 0.4374; с поворотом — 0.8609 / 0.5055 /
+0.5066 / 0.4422.
+
+## DeepPPISP (`tab:deepppisp`)
+
+База пересобрана текущей предобработкой (`processed/deepppips_v2sets_hatmoff`,
+422 цепи, 219/39/164), подробности — §22 журнала.
+
+| строка | прогон | команда | ACC / F1 / AUROC / AUPRC / MCC |
+|---|---|---|---|
+| SES-GNN (наша) | `logs/deepppisp_hatmoff_L8`, эпоха 29 | `bash scripts/run_deepppisp_hatmoff.sh` (только в `ses\server`) | 0.654 / 0.450 / 0.723 / 0.391 / 0.272 |
+
+Порог 0.425 по MCC на валидации. Прогон с поворотом
+(`deepppisp_hatmoff_L8_rot`, порог 0.470) даёт на остатках
+AUROC 0.7400 / AUPRC 0.4088 / F1 0.4646 / MCC 0.2976, но валидация у него
+ниже (0.3427 против 0.3474), поэтому в таблицу не включён.
 
 ## Согласованность разметки (`tab:agree`)
 
