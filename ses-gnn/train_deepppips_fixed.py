@@ -515,6 +515,11 @@ def main():
               f'val_{args.select_metric}={v_score:.4f}  '
               f'({time.time() - t0:.0f}s)')
 
+        # чекпоинт каждой эпохи: после прогона остаётся вся траектория,
+        # а не только лучшая точка (best.pt пишется ниже, как и раньше)
+        torch.save(model.state_dict(),
+                   os.path.join(args.out_dir, f'ep{ep:02d}.pt'))
+
         if v_score > best['score']:
             path = os.path.join(args.out_dir, 'best.pt')
             torch.save(model.state_dict(), path)
