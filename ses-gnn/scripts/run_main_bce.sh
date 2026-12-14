@@ -30,6 +30,14 @@ mkdir -p logs
 #   LAYERS=12 bash run_main_bce.sh   -> logs/main_bce_L12
 TRAIN=${TRAIN:-work/graphs_dmasif_train}
 TEST=${TEST:-work/graphs_dmasif_test}
+# 13 входов: химия остатка подставляется, столбец H выбрасывается.
+# NATIVE13=1 — если графы собраны новой предобработкой и уже 13-мерные.
+CHEM_DIR=${CHEM_DIR:-processed/newchem}
+NATIVE13=${NATIVE13:-0}
+FEAT_ARGS=()
+if [ "$NATIVE13" != "1" ]; then
+  FEAT_ARGS+=(--chem_dir "$CHEM_DIR" --drop_h_cols)
+fi
 LAYERS=${LAYERS:-8}
 MAX_POINTS=${MAX_POINTS:-20000}
 # Аугментация: поворот SO(3) и шум нормалей (только на обучении).
@@ -61,7 +69,7 @@ python -u train_ses_gnn.py \
   --loss bce --hard_ratio 0 \
   --select_metric pr_auc --threshold_metric mcc \
   --max_points "$MAX_POINTS" --workers 0 --seed 42 --save_every_epoch \
-  "${AUG_ARGS[@]}" \
+  "${FEAT_ARGS[@]}" "${AUG_ARGS[@]}" \
   --out_dir "$OUT" \
   --epochs 80 --patience 15 > "$LOG" 2>&1
 echo "$OUT завершён rc=$?"

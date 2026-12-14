@@ -29,7 +29,7 @@
 | hard h=2, L=6/8/10/12 | `logs/hp_L6`, `hp_L8`, `hp_L10`, `hp_L12` |
 | BCE, L=6/8/10/12 | `logs/hpL6_bce`, `hard0`, `hpL10_bce`, `hpL12_bce` |
 
-Команда для новых точек: `LAYERS_LIST="6 10 12" bash scripts/run_depth_bce.sh`.
+Команда: `STAGE=depth bash scripts/run_experiments.sh` (L=6/10/12, L=8 — контроль).
 
 ## Ширина (`tab:width`)
 
@@ -44,11 +44,11 @@
 | BCE, w+=2 / w+=3 / авто | `logs/wbce_pw2`, `wbce_pw3`, `wbce_pwauto` |
 | focal | `logs/v4_focal` |
 
-Команда: `scripts/run_wbce.sh` (веса), `scripts/run_abl_bce.sh` (BCE-ветка).
+Команда: `STAGE=loss` (hard h=2 и focal) и `STAGE=feats` (`scripts/run_experiments.sh`); BCE — контроль.
 
 ## Абляции признаков (`tab:feats`) и графа (`tab:graph`)
 
-`scripts/run_abl_bce.sh`, конфигурации `none patch elem chem verts edges`;
+`STAGE=feats` (`scripts/run_experiments.sh`), конфигурации `none patch elem chem verts edges`;
 каталоги `logs/abl_bce_<conf>`. Все значения — на укороченной процедуре.
 
 Измерено на сервере (GPU0, одна серия, 2026-12-12):
@@ -135,7 +135,7 @@ AUROC 0.7400 / AUPRC 0.4088 / F1 0.4646 / MCC 0.2976, но валидация у
 
 ## Ось аугментации (в работе)
 
-`scripts/run_aug_axis.sh`: поворот вкл/выкл × шум 0 / 0.05 / 0.10 на
+`STAGE=aug` (`scripts/run_experiments.sh`): поворот на укороченной процедуре; шум нормалей в текущей серии не используется (на
 укороченной процедуре; контроль (выкл, 0) — `logs/hard0` = 0.5705 / 0.8530.
 
 ## Шум и порог значимости

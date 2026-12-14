@@ -76,14 +76,13 @@ TRAIN=work/graphs_dmasif_train_ply TEST=work/graphs_dmasif_test_ply \
 
 ## Абляции
 
-| скрипт | ось |
+| скрипт | задача |
 |---|---|
-| `scripts/run_experiments.sh` | все оси статьи на 13 входах (`STAGE=main/depth/feats/aug/loss/rot/focal/full`) |
-| `scripts/run_depth_bce.sh` | число слоёв 6/10/12 (14 входов, старая схема) |
-| `scripts/run_wbce.sh` | вес положительного класса 2/3/авто (14 входов) |
-| `scripts/run_abl_bce.sh` | признаки patch / elem / chem / verts / edges (14 входов) |
-| `scripts/run_aug_axis.sh` | поворот и шум нормалей 0 / 0.05 / 0.10 (14 входов) |
-| `scripts/run_relabel_ply.sh` | перенос меток с `.ply` |
+| `scripts/run_experiments.sh` | все оси статьи (`STAGE=main/rot/depth/feats/aug/loss/focal/full`) |
+| `scripts/run_main_bce.sh` | один прогон на полной базе (`LAYERS`, `ROTATE`) |
+| `scripts/run_deepppisp_bce.sh` | DeepPPISP: L=8 на базе `deepppips_v2sets_hatmoff` |
+| `scripts/run_eval_ckpt.sh` | оценка чекпоинта на тестовой части |
+| `scripts/run_relabel_ply.sh` | перенос меток с эталонных `.ply` |
 
 Все оси идут на укороченной процедуре: `--train_limit 2000` → 1673 train /
 186 val, 20 эпох, `patience 99`, seed 42. Абсолютные значения там ниже, чем
@@ -124,11 +123,6 @@ nohup env GPU=0 STAGE=main bash scripts/run_experiments.sh > logs/wave_main.log 
 процедура): он же служит строкой L=8 в оси глубины и строкой BCE в оси
 потерь, поэтому отдельно не повторяется. Готовые конфигурации скрипт
 пропускает по наличию `results.json`.
-
-Скрипты `run_abl_bce.sh`, `run_depth_bce.sh`, `run_wbce.sh` и
-`run_aug_axis.sh` — прежняя серия: 14 входов с атомной химией. Она
-воспроизводит числа, помеченные в статье как устаревшие; для текущих
-результатов используйте `run_experiments.sh`.
 
 ## Данные
 

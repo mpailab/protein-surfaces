@@ -23,10 +23,6 @@
 | `run_main_bce.sh` | базовый прогон: BCE, 8 слоёв, полная база; `TRAIN/TEST/OUT/LAYERS/MAX_POINTS` — env |
 | `run_main_bce_resume.sh` | продолжение прерванного прогона с последнего чекпоинта |
 | `run_eval_ckpt.sh` | оценка лучшего чекпоинта (`RUN`, `LAYERS`, `impl=v2`) |
-| `run_depth_bce.sh` | ось глубины при BCE (6/10/12) |
-| `run_wbce.sh` | вес положительного класса (2, 3, авто) |
-| `run_abl_bce.sh` | абляции признаков: patch / elem / chem / verts / edges |
-| `run_aug_axis.sh` | аугментация: поворот × шум 0 / 0.05 / 0.10 |
 | `run_deepppisp_bce.sh` | бенчмарк DeepPPISP, BCE; `ROTATE=1 NOISE=0.05` — аугментация |
 | `run_relabel_ply.sh` | переразметка базы по `.ply` в отдельные каталоги `*_ply` |
 
