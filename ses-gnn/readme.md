@@ -79,10 +79,10 @@ TRAIN=work/graphs_dmasif_train_ply TEST=work/graphs_dmasif_test_ply \
 | скрипт | ось |
 |---|---|
 | `scripts/run_experiments.sh` | все оси статьи на 13 входах (`STAGE=main/depth/feats/aug/loss/rot/focal/full`) |
-| `scripts/run_depth_bce.sh` | прежняя серия: число слоёв 6/10/12 |
-| `scripts/run_wbce.sh` | прежняя серия: вес положительного класса 2/3/авто |
-| `scripts/run_abl_bce.sh` | прежняя серия: признаки patch / elem / chem / verts / edges |
-| `scripts/run_aug_axis.sh` | прежняя серия: поворот и шум нормалей 0 / 0.05 / 0.10 |
+| `scripts/run_depth_bce.sh` | число слоёв 6/10/12 (14 входов, старая схема) |
+| `scripts/run_wbce.sh` | вес положительного класса 2/3/авто (14 входов) |
+| `scripts/run_abl_bce.sh` | признаки patch / elem / chem / verts / edges (14 входов) |
+| `scripts/run_aug_axis.sh` | поворот и шум нормалей 0 / 0.05 / 0.10 (14 входов) |
 | `scripts/run_relabel_ply.sh` | перенос меток с `.ply` |
 
 Все оси идут на укороченной процедуре: `--train_limit 2000` → 1673 train /
