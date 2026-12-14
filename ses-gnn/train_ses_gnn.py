@@ -122,6 +122,7 @@ def perturb_normals(normals, sigma=0.05):
 
 # x = [нормаль(3), тип фрагмента SES(3), элемент(6), химия(2)] = 14
 ABLATE_SLICES = {
+    'norm': slice(0, 3),      # нормаль поверхности
     'patch': slice(3, 6),     # тип фрагмента SES
     'elem': slice(6, 12),     # элемент
     'chem': slice(12, 14),    # полярность/гидрофобность
@@ -219,7 +220,15 @@ class LazyGraphs(Dataset):
 
         if self.ablate in ABLATE_SLICES:
             g.x = g.x.clone()
-            g.x[:, ABLATE_SLICES[self.ablate]] = 0.0
+            # Маски заданы для 14-мерной схемы; в 13-мерной элемент занимает
+            # 6-10, а химия остатка — 11-12, поэтому срезы сдвигаются.
+            if g.x.shape[1] == 13:
+                slices13 = {'norm': slice(0, 3), 'patch': slice(3, 6),
+                            'elem': slice(6, 11), 'chem': slice(11, 13),
+                            'verts': slice(0, 13)}
+                g.x[:, slices13[self.ablate]] = 0.0
+            else:
+                g.x[:, ABLATE_SLICES[self.ablate]] = 0.0
         elif self.ablate == 'edges':
             g.edge_attr = torch.zeros_like(g.edge_attr)
 
@@ -686,7 +695,7 @@ def main():
     ap.add_argument('--no_prefilter', action='store_true',
                     help='Пропустить предварительный проход по диску')
     ap.add_argument('--ablate', default='none',
-                    choices=['none', 'patch', 'elem', 'chem',
+                    choices=['none', 'norm', 'patch', 'elem', 'chem',
                              'verts', 'edges'],
                     help='Абляция группы признаков: patch — тип '
                          'фрагмента SES, elem — элемент, chem — '
