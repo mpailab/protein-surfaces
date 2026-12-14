@@ -30,7 +30,7 @@
 | BCE, L=6 | `logs/nc_depth_L6` (13 входов) |
 | BCE, L=8 | `logs/nc_feats_none` (контроль, 13 входов) |
 | BCE, L=10 | `logs/nc_depth_L10` (13 входов) |
-| BCE, L=12 | `logs/hpL12_bce` — прежняя схема, перевычисляется |
+| BCE, L=12 | `logs/nc_depth_L12` (13 входов) |
 
 Команда: `STAGE=depth bash scripts/run_experiments.sh` (L=6/10/12, L=8 — контроль).
 
