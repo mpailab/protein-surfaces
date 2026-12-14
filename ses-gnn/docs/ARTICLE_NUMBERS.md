@@ -27,7 +27,9 @@
 | строка | прогон |
 |---|---|
 | hard h=2, L=6/8/10/12 | `logs/hp_L6`, `hp_L8`, `hp_L10`, `hp_L12` |
-| BCE, L=6/8/10/12 | `logs/hpL6_bce`, `hard0`, `hpL10_bce`, `hpL12_bce` |
+| BCE, L=6 | `logs/nc_depth_L6` (13 входов) |
+| BCE, L=8 | `logs/nc_feats_none` (контроль, 13 входов) |
+| BCE, L=10/12 | `logs/hpL10_bce`, `hpL12_bce` — прежняя схема, перевычисляются |
 
 Команда: `STAGE=depth bash scripts/run_experiments.sh` (L=6/10/12, L=8 — контроль).
 
