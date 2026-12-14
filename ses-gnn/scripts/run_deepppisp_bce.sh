@@ -28,6 +28,7 @@ cd "$CODE" || { echo "нет каталога $CODE"; exit 1; }
 mkdir -p logs
 
 GPU=${GPU:-0}
+CHEM=${CHEM:-$CODE/processed/newchem}
 LAYERS_LIST="${LAYERS:-8}"
 OUT_SUFFIX=${OUT_SUFFIX:-}
 EPOCHS=${EPOCHS:-40}
@@ -59,9 +60,10 @@ SCRIPT=${SCRIPT:-$(resolve_py train_deepppips_fixed.py)}
 # Пути. DeepPPISP собирался ЛОКАЛЬНО в X:\Chem-new (processed/deepppips_v2sets),
 # на сервере его никогда не запускали, поэтому work/deepppips_v2sets не существует.
 # Один дефолт — перенесённый на сервер каталог; иначе задайте явно.
-TRAIN=${TRAIN:-/home/polovnikov/ses/processed/deepppips_v2sets/train}
-VAL=${VAL:-/home/polovnikov/ses/processed/deepppips_v2sets/val}
-TEST=${TEST:-/home/polovnikov/ses/processed/deepppips_v2sets/test}
+BASE=${BASE:-/home/polovnikov/ses/processed/deepppips_v2sets_hatmoff}
+TRAIN=${TRAIN:-$BASE/train}
+VAL=${VAL:-$BASE/val}
+TEST=${TEST:-$BASE/test}
 
 if [ ! -d "$TRAIN" ]; then
   echo "НЕТ КАТАЛОГА: $TRAIN"
@@ -94,8 +96,8 @@ for L in $LAYERS_LIST; do
   CUDA_VISIBLE_DEVICES="$GPU" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
   python -u "$SCRIPT" \
     --train_dir "$TRAIN" --test_dir "$TEST" "${EXTRA[@]}" \
-    --layers "$L" --hidden 32 --heads 4 --in_dim 14 \
-    --hard_ratio 0 --pool max \
+    --layers "$L" --hidden 32 --heads 4 \
+    --hard_ratio 0 --pool max --chem_dir "$CHEM" --drop_h_cols \
     --select_metric pr_auc --threshold_metric mcc \
     --bias_init -2.0 --dropout 0.1 \
     "${AUG_ARGS[@]}" \

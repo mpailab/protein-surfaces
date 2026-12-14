@@ -78,10 +78,11 @@ TRAIN=work/graphs_dmasif_train_ply TEST=work/graphs_dmasif_test_ply \
 
 | скрипт | ось |
 |---|---|
-| `scripts/run_depth_bce.sh` | число слоёв 6/10/12 |
-| `scripts/run_wbce.sh` | вес положительного класса 2/3/авто |
-| `scripts/run_abl_bce.sh` | признаки: patch / elem / chem / verts / edges |
-| `scripts/run_aug_axis.sh` | поворот и шум нормалей 0 / 0.05 / 0.10 |
+| `scripts/run_experiments.sh` | все оси статьи на 13 входах (`STAGE=main/depth/feats/aug/loss/rot/focal/full`) |
+| `scripts/run_depth_bce.sh` | прежняя серия: число слоёв 6/10/12 |
+| `scripts/run_wbce.sh` | прежняя серия: вес положительного класса 2/3/авто |
+| `scripts/run_abl_bce.sh` | прежняя серия: признаки patch / elem / chem / verts / edges |
+| `scripts/run_aug_axis.sh` | прежняя серия: поворот и шум нормалей 0 / 0.05 / 0.10 |
 | `scripts/run_relabel_ply.sh` | перенос меток с `.ply` |
 
 Все оси идут на укороченной процедуре: `--train_limit 2000` → 1673 train /
@@ -99,18 +100,35 @@ TRAIN=work/graphs_dmasif_train_ply TEST=work/graphs_dmasif_test_ply \
 Порог — по MCC на валидации, фиксируется на тесте. Тест не участвует в
 выборе конфигураций и эпохи.
 
-## Что запланировано
+## Воспроизведение таблиц статьи
 
-- повтор `L=12` на другом seed: выигрыш +0.0056 по ROC-AUC пока с одного прогона;
-- переобучение DeepPPISP на базе, собранной текущей предобработкой
-  (`deepppips_v2sets_hatmoff`, 13 входов, HETATM отброшены);
-- ложные интерфейсные точки: порог сверки уже 1.5 Å, остаётся проверить
-  сглаживание поверхности перед разметкой.
+Все оси — одним скриптом `scripts/run_experiments.sh`. Он работает на готовых
+графах, подставляет химию остатка и выбрасывает столбец H, то есть даёт
+13 входов, как в статье:
 
-Сделано и в план больше не входит: признаки вершины переведены на 13 входов
-(H исключён, химия — заряд и гидрофобность остатка), ось аугментации
-измерена целиком (поворот и шум нормалей), перекрёстная оценка на метках,
-перенесённых с `.ply`, выполнена.
+```
+nohup env GPU=0 STAGE=main bash scripts/run_experiments.sh > logs/wave_main.log 2>&1 </dev/null &
+```
+
+| таблица | стадия | что считается |
+|---|---|---|
+| `tab:dmasif` | `STAGE=main`, `STAGE=rot` | L=8 и L=12 на полной базе; L=12 с поворотом |
+| `tab:feats` | `STAGE=feats` | контроль и абляции `norm patch elem chem edges verts` |
+| `tab:depth` | `STAGE=depth` | L=6/10/12; L=8 берётся из контроля |
+| `tab:loss` | `STAGE=loss` | `hard h=2` и `focal`; BCE — контроль |
+| `tab:aug` | `STAGE=aug` | поворот на укороченной процедуре |
+| `tab:deepppisp` | `scripts/run_deepppisp_bce.sh` | DeepPPISP, L=8, база `deepppips_v2sets_hatmoff` |
+| `tab:graph` | `build_uniform3.sh` на сервере | однородный граф 3 Å |
+
+Контроль один — `nc_feats_none` (L=8, BCE, без аугментации, укороченная
+процедура): он же служит строкой L=8 в оси глубины и строкой BCE в оси
+потерь, поэтому отдельно не повторяется. Готовые конфигурации скрипт
+пропускает по наличию `results.json`.
+
+Скрипты `run_abl_bce.sh`, `run_depth_bce.sh`, `run_wbce.sh` и
+`run_aug_axis.sh` — прежняя серия: 14 входов с атомной химией. Она
+воспроизводит числа, помеченные в статье как устаревшие; для текущих
+результатов используйте `run_experiments.sh`.
 
 ## Данные
 
