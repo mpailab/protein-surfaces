@@ -104,6 +104,7 @@ KD/4.5 и заряд остатка; на сервере — `/home/polovnikov/s
 | `logs/main_bce_L12_aug` (поворот) | `LAYERS=12 ROTATE=1 bash scripts/run_main_bce.sh` | 0.8562 / 0.5741 (ep46) |
 | `logs/main_bce_L12_newchem` (новая химия) | + `--chem_dir … --drop_h_cols` | 0.8671 / 0.5912 (ep35) |
 | `logs/main_bce_L12_newchem_aug` (новая химия + поворот) | то же + `ROTATE=1` | 0.8692 / 0.5896 (ep37) |
+| `logs/nc_aug_rot` (13 входов, укороченная, поворот) | `STAGE=aug` (`scripts/run_experiments.sh`) | 0.8632 / 0.5822 (ep15) |
 
 Тест (все точки, `test_point`): `main_bce_L12_newchem` — ROC 0.8571 /
 PR 0.4979 / F1 0.5024 / MCC 0.4374; с поворотом — 0.8609 / 0.5055 /
