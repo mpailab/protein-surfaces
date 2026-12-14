@@ -109,7 +109,7 @@ stage_depth() {
   # L=8 не считаем: это ровно контроль абляций (nc_feats_none) — те же
   # данные, сплит, seed и число слоёв, поэтому строка L=8 в tab:depth
   # берётся из него.
-  for L in 6 10 12; do
+  for L in 3 6 10 12; do
     run "depth_L${L}" --layers "$L" --train_limit 2000 --epochs 20 --patience 99
   done
 }
