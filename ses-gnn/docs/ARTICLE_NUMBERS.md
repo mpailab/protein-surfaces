@@ -29,6 +29,7 @@
 | hard h=2, L=6/8/10/12 | `logs/hp_L6`, `hp_L8`, `hp_L10`, `hp_L12` |
 | BCE, L=6 | `logs/nc_depth_L6` (13 входов) |
 | BCE, L=8 | `logs/nc_feats_none` (контроль, 13 входов) |
+| BCE, L=3 | `logs/nc_depth_L3` (13 входов) |
 | BCE, L=10 | `logs/nc_depth_L10` (13 входов) |
 | BCE, L=12 | `logs/nc_depth_L12` (13 входов) |
 
@@ -46,7 +47,7 @@
 | hard h=0.25 / 0.5 / 3 / 4 | `logs/v4_hard025`, `v4_hard05`, `hard3`, `hard4` — прежняя схема |
 | BCE (h→∞) | `logs/hard0` |
 | BCE, w+=2 / w+=3 / авто | `logs/wbce_pw2`, `wbce_pw3`, `wbce_pwauto` |
-| focal | `logs/v4_focal` |
+| focal γ=2 | `logs/nc_loss_focal` (13 входов) |
 
 Команда: `STAGE=loss` (hard h=2 и focal) и `STAGE=feats` (`scripts/run_experiments.sh`); BCE — контроль.
 
