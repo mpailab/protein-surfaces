@@ -7,6 +7,7 @@
 #   depth   L=6/10/12 на укороченной процедуре (tab:depth); L=8 — контроль
 #   feats   абляции признаков (tab:feats): none norm patch elem chem edges verts
 #   aug     поворот на укороченной процедуре (tab:aug)
+#   drop    dropout 0 / 0.05 / 0.2 при L=8 (контроль — 0.1)
 #   loss    hard h=2 и focal при L=8 (tab:loss); BCE — контроль
 #   focal   focal L=12 с поворотом на полной базе
 #   full    лучшая конфигурация на всех графах, без обрезки 20k точек
@@ -124,6 +125,12 @@ stage_rot() {
   # строка L=12, rot: 13 входов, поворот, полная база
   run "main_L12_rot" --layers 12 --rotate --epochs 80 --patience 15
 }
+stage_drop() {
+  # dropout при L=8: контроль — 0.1 (nc_feats_none), отдельно не считаем
+  run "drop_0"   --layers 8 --dropout 0.0  --train_limit 2000 --epochs 20 --patience 99
+  run "drop_005" --layers 8 --dropout 0.05 --train_limit 2000 --epochs 20 --patience 99
+  run "drop_02"  --layers 8 --dropout 0.2  --train_limit 2000 --epochs 20 --patience 99
+}
 stage_aug() {
   run "aug_rot" --layers 8 --rotate --train_limit 2000 --epochs 20 --patience 99
 }
@@ -152,10 +159,11 @@ case "$STAGE" in
   aug)   stage_aug ;;
   loss)  stage_loss ;;
   rot)   stage_rot ;;
+  drop)  stage_drop ;;
   focal) stage_focal ;;
   full)  stage_full ;;
   all)   stage_main; stage_depth; stage_feats; stage_aug; stage_loss; stage_focal ;;
-  *) echo "неизвестный STAGE=$STAGE: допустимо main depth feats aug loss focal full all"; exit 1 ;;
+  *) echo "неизвестный STAGE=$STAGE: допустимо main depth feats aug loss focal rot drop full all"; exit 1 ;;
 esac
 
 echo
