@@ -42,7 +42,8 @@
 
 | строка | прогон |
 |---|---|
-| hard h=0.25 / 0.5 / 2 / 3 / 4 | `logs/v4_hard025`, `v4_hard05`, `hard0`(h=2 по факту), `hard3`, `hard4` |
+| hard h=2 | `logs/nc_loss_h2` (13 входов) |
+| hard h=0.25 / 0.5 / 3 / 4 | `logs/v4_hard025`, `v4_hard05`, `hard3`, `hard4` — прежняя схема |
 | BCE (h→∞) | `logs/hard0` |
 | BCE, w+=2 / w+=3 / авто | `logs/wbce_pw2`, `wbce_pw3`, `wbce_pwauto` |
 | focal | `logs/v4_focal` |
