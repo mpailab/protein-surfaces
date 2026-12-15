@@ -41,6 +41,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint as _grad_ckpt
 from torch_geometric.data import Data
 from torch_geometric.loader import DataLoader
 from torch_geometric.nn import TransformerConv
@@ -101,7 +102,8 @@ def augment_batch(batch, rotate=False, normal_noise=0.0):
 # читались существующим eval-скриптом без изменений)
 # ─────────────────────────────────────────────────────────────────────
 class SimpleGNN(nn.Module):
-    def __init__(self, in_dim=14, hidden=32, num_layers=12, heads=4, dropout=0.1):
+    def __init__(self, in_dim=14, hidden=32, num_layers=12, heads=4, dropout=0.1,
+                 grad_checkpoint=False):
         super().__init__()
         head_dim = hidden // heads
         self.lin_in = nn.Linear(in_dim, hidden)
@@ -115,18 +117,27 @@ class SimpleGNN(nn.Module):
             self.norms.append(nn.LayerNorm(hidden))
         self.lin_out = nn.Linear(hidden, 1)
         self.dropout = nn.Dropout(dropout)
+        self.grad_checkpoint = grad_checkpoint
+
+    def _layer(self, i, x, edge_index, edge_attr):
+        conv, norm = self.convs[i], self.norms[i]
+        return x + self.dropout(
+            F.gelu(conv(norm(x), edge_index, edge_attr=edge_attr)))
 
     def forward(self, data):
         x = data.x
         x = F.gelu(self.norm_in(self.lin_in(x)))
         x = self.dropout(x)
-        for conv, norm in zip(self.convs, self.norms):
+        for i in range(len(self.convs)):
             # PRE-LN (как в train_ses_gnn.py): нормализуем вход
             # свёртки, residual остаётся скипом без нормировки.
             # Прежний post-LN (x = LN(x + conv(x))) гасил межточечную
             # дисперсию: к 14-й эпохе слой 7 терял 92 %.
-            x = x + self.dropout(
-                F.gelu(conv(norm(x), data.edge_index, edge_attr=data.edge_attr)))
+            if self.grad_checkpoint and self.training:
+                x = _grad_ckpt(self._layer, i, x, data.edge_index,
+                               data.edge_attr, use_reentrant=False)
+            else:
+                x = self._layer(i, x, data.edge_index, data.edge_attr)
         return self.lin_out(x).squeeze(-1)
 
 
@@ -387,6 +398,9 @@ def main():
                     help='случайный поворот SO(3) на каждом шаге')
     ap.add_argument('--normal_noise', type=float, default=0.0,
                     help='sigma гауссова шума на нормалях')
+    ap.add_argument('--grad_checkpoint', action='store_true',
+                    help='пересчитывать активации слоёв при обратном проходе '
+                         '(экономит память GPU ценой ~30% времени)')
 
     ap.add_argument('--pool', choices=['mean', 'max'], default='max',
                     help='агрегация точек в остаток при валидации/тесте')
@@ -466,7 +480,8 @@ def main():
         args.in_dim = 12
         print('  столбцы H и Se выброшены: вход 12')
     model = SimpleGNN(args.in_dim, args.hidden, args.layers,
-                      args.heads, args.dropout).to(device)
+                      args.heads, args.dropout,
+                      grad_checkpoint=args.grad_checkpoint).to(device)
     with torch.no_grad():  # bias под базовый уровень положительного класса
         pos = np.mean([float(point_labels(g).float().mean()) for g in train])
         model.lin_out.bias.fill_(args.bias_init)
